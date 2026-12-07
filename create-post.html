@@ -14,14 +14,38 @@
 
   <main class="section">
     <div class="container">
+      <!-- Admin Passcode Gate (Shown when not in Admin Mode) -->
+      <div id="admin-gate" class="panel admin-gate-card">
+        <div style="font-size: 2.3rem; margin-bottom: 10px;">🔐</div>
+        <h1 class="section-title" style="font-size: 1.75rem; margin-bottom: 8px;">Admin Access Only</h1>
+        <p class="section-subtitle" style="margin-bottom: 20px;">
+          The Create Post studio is restricted to site admins. Enter your Admin Key to unlock publishing tools.
+        </p>
+        <form id="admin-unlock-form">
+          <div class="form-group">
+            <input type="password" id="admin-key-input" class="form-control" placeholder="Enter Admin Secret Key..." required />
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary">🔓 Unlock Admin Studio</button>
+            <a href="index.html" class="btn btn-secondary">← Back to Stories</a>
+          </div>
+        </form>
+      </div>
+
+      <!-- Admin Composer (Hidden unless Admin Mode is unlocked) -->
+      <div id="composer-wrap" class="admin-only-block">
       <div class="section-header">
         <div>
+          <span class="admin-badge" style="margin-bottom: 8px;">🔓 Admin Studio Active</span>
           <h1 class="section-title">Publish a BL Fantasy Post ✨</h1>
           <p class="section-subtitle">
             Share your original BL fantasy story, soulmate AU, ship appreciation, or drama review with the fandom.
           </p>
         </div>
-        <a href="index.html" class="btn btn-secondary btn-sm">← Back to Feed</a>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="composer-lock-btn" class="btn btn-secondary btn-sm">🔒 Lock Admin</button>
+          <a href="index.html" class="btn btn-secondary btn-sm">← Back to Feed</a>
+        </div>
       </div>
 
       <div class="composer-layout">
@@ -101,9 +125,14 @@
             <textarea id="post-content" class="form-control" placeholder="Write your BL fantasy chapter, review, or fan theory here... (Press Enter for new paragraphs)" required></textarea>
           </div>
 
-          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px;">
-            ✨ Publish BL Post Now
-          </button>
+          <div class="composer-actions-row">
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px;">
+              ✨ Publish BL Post Now
+            </button>
+            <button type="button" id="copy-json-btn" class="btn btn-secondary" title="Copy formatted JSON to paste into js/data.js for GitHub Pages">
+              📋 Copy JSON (GitHub)
+            </button>
+          </div>
         </form>
 
         <!-- Live Preview -->
@@ -116,6 +145,7 @@
             <div id="live-preview"></div>
           </div>
         </aside>
+      </div>
       </div>
     </div>
   </main>
