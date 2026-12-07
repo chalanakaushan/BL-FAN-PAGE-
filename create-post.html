@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create BL Post — Moonlit BL Fan Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Publish a BL Fantasy Post ✨</h1>
+          <p class="section-subtitle">
+            Share your original BL fantasy story, soulmate AU, ship appreciation, or drama review with the fandom.
+          </p>
+        </div>
+        <a href="index.html" class="btn btn-secondary btn-sm">← Back to Feed</a>
+      </div>
+
+      <div class="composer-layout">
+        <!-- Composer Form -->
+        <form id="create-post-form" class="panel">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="post-region">BL Realm (Category)</label>
+              <select id="post-region" class="form-control" required>
+                <option value="korean">Korean BL</option>
+                <option value="thai">Thai BL</option>
+                <option value="chinese">Chinese BL (Danmei)</option>
+                <option value="taiwanese">Taiwanese BL</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="post-type">Post Type</label>
+              <select id="post-type" class="form-control" required>
+                <option value="Fantasy Story">✨ Fantasy Story</option>
+                <option value="Drama Spotlight">🎬 Drama Spotlight</option>
+                <option value="Fan Theory">🔮 Fan Theory</option>
+                <option value="Ship Appreciation">💕 Ship Appreciation</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="post-title">Post Title</label>
+            <input type="text" id="post-title" class="form-control" placeholder="e.g. Midnight Promise Under the Cherry Blossoms" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="post-drama">Drama / Novel / AU Name</label>
+              <input type="text" id="post-drama" class="form-control" placeholder="e.g. Original Soulmate AU / The Untamed" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="post-author">Your Fan Name</label>
+              <input type="text" id="post-author" class="form-control" placeholder="e.g. MoonlitDreamer" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="post-tags">Fantasy &amp; Trope Tags (comma separated)</label>
+            <input type="text" id="post-tags" class="form-control" placeholder="Soulmates, Slow Burn, Xianxia, Time Loop" />
+            <div class="chip-row" id="quick-tropes" style="margin-top: 9px;">
+              <button type="button" class="chip" data-trope="Soulmates">+ Soulmates</button>
+              <button type="button" class="chip" data-trope="Enemies to Lovers">+ Enemies to Lovers</button>
+              <button type="button" class="chip" data-trope="Slow Burn">+ Slow Burn</button>
+              <button type="button" class="chip" data-trope="Xianxia">+ Xianxia</button>
+              <button type="button" class="chip" data-trope="Time Loop">+ Time Loop</button>
+              <button type="button" class="chip" data-trope="Vampire AU">+ Vampire AU</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Choose Cover Artwork</label>
+            <span class="form-hint">Pick one of our dreamy BL illustrations below, upload your own image, or paste an image URL.</span>
+            <div class="cover-picker-grid" id="cover-picker"></div>
+
+            <div class="form-row" style="margin-top: 12px;">
+              <div>
+                <label class="form-label" for="post-cover-file" style="font-size: 0.78rem;">Upload Image File</label>
+                <input type="file" id="post-cover-file" accept="image/*" class="form-control" style="padding: 9px;" />
+              </div>
+              <div>
+                <label class="form-label" for="post-cover-url" style="font-size: 0.78rem;">Or Paste Image URL</label>
+                <input type="url" id="post-cover-url" class="form-control" placeholder="https://..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="post-content">Story / Post Content</label>
+            <textarea id="post-content" class="form-control" placeholder="Write your BL fantasy chapter, review, or fan theory here... (Press Enter for new paragraphs)" required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px;">
+            ✨ Publish BL Post Now
+          </button>
+        </form>
+
+        <!-- Live Preview -->
+        <aside class="sticky-preview">
+          <div class="panel">
+            <h2 class="section-title" style="font-size: 1.25rem; margin-bottom: 6px;">Live Card Preview</h2>
+            <p class="section-subtitle" style="margin-bottom: 16px; font-size: 0.84rem;">
+              This is how your post will appear on the Home feed &amp; regional BL page.
+            </p>
+            <div id="live-preview"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    BLApp.initChrome("create");
+    BLApp.initCreatePost();
+  </script>
+</body>
+</html>

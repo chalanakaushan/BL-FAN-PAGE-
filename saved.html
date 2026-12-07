@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved BL Watchlist — Moonlit BL Fan Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Your Saved BL Collection ★</h1>
+          <p class="section-subtitle">
+            Showing <strong id="result-count">0 posts</strong> from your personal BL Watchlist &amp; Favorites.
+          </p>
+        </div>
+        <a href="create-post.html" class="btn btn-primary btn-sm">+ Create Post</a>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-top">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Search inside your saved BL stories..." />
+          </div>
+          <select id="region-filter" class="select-control" aria-label="Filter Saved by Region">
+            <option value="all">All BL Realms</option>
+            <option value="korean">Korean BL</option>
+            <option value="thai">Thai BL</option>
+            <option value="chinese">Chinese BL</option>
+            <option value="taiwanese">Taiwanese BL</option>
+          </select>
+          <select id="sort-select" class="select-control" aria-label="Sort Saved Posts">
+            <option value="latest">Sort: Latest</option>
+            <option value="popular">Sort: Most Loved ♥</option>
+          </select>
+        </div>
+
+        <div class="chip-row" id="saved-tabs">
+          <button class="chip active" data-tab="saved">★ Bookmarked Posts</button>
+          <button class="chip" data-tab="liked">♥ Loved Posts</button>
+        </div>
+      </div>
+
+      <div class="posts-grid" id="posts-grid"></div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    BLApp.initChrome("saved");
+    BLApp.initFeed({ fixedRegion: "all", mode: "saved" });
+  </script>
+</body>
+</html>

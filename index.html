@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moonlit BL — BL Fantasy Stories, Dramas &amp; Fan Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main>
+    <!-- Hero Spotlight -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-card">
+          <img class="hero-bg" src="assets/images/hero-banner.svg" alt="Moonlit BL Fantasy Rooftop Lanterns" />
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <span class="hero-eyebrow">✨ Welcome to the BL Fantasy Sanctuary</span>
+            <h1 class="hero-title">Where Every Soulmate Story &amp; BL Dream Lives</h1>
+            <p class="hero-desc">
+              Read enchanting Boys' Love fantasy stories, share your own AUs and drama reviews, and explore dedicated realms for <strong>Korean BL</strong>, <strong>Thai BL</strong>, <strong>Chinese BL</strong>, and <strong>Taiwanese BL</strong>.
+            </p>
+            <div class="hero-actions">
+              <a href="create-post.html" class="btn btn-primary">+ Post Your BL Story</a>
+              <a href="#feed" class="btn btn-secondary">Browse Latest Posts</a>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <strong id="stat-total-posts">12+</strong>
+                <span>Curated BL Posts</span>
+              </div>
+              <div class="stat-item">
+                <strong>4 Realms</strong>
+                <span>KR · TH · CN · TW</span>
+              </div>
+              <div class="stat-item">
+                <strong>24/7</strong>
+                <span>Open Fan Posting</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Four Regional BL Portals -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Explore by BL Realm</h2>
+            <p class="section-subtitle">Choose your favorite Boys' Love universe — each with its own dedicated page and stories.</p>
+          </div>
+        </div>
+
+        <div class="region-grid">
+          <a href="korean-bl.html" class="region-card">
+            <img src="assets/images/korean-bl.svg" alt="Korean BL Realm" />
+            <div class="region-card-body">
+              <span class="region-pill pill-korean">Korean BL</span>
+              <h3 class="region-card-title">Korean BL</h3>
+              <div class="region-card-meta">
+                <span>Seoul Rain &amp; Slow Burn</span>
+                <strong id="count-korean">3 Posts →</strong>
+              </div>
+            </div>
+          </a>
+
+          <a href="thai-bl.html" class="region-card">
+            <img src="assets/images/thai-bl.svg" alt="Thai BL Realm" />
+            <div class="region-card-body">
+              <span class="region-pill pill-thai">Thai BL</span>
+              <h3 class="region-card-title">Thai BL</h3>
+              <div class="region-card-meta">
+                <span>Golden Rooftops &amp; Fate</span>
+                <strong id="count-thai">3 Posts →</strong>
+              </div>
+            </div>
+          </a>
+
+          <a href="chinese-bl.html" class="region-card">
+            <img src="assets/images/chinese-bl.svg" alt="Chinese BL Realm" />
+            <div class="region-card-body">
+              <span class="region-pill pill-chinese">Chinese BL</span>
+              <h3 class="region-card-title">Chinese BL</h3>
+              <div class="region-card-meta">
+                <span>Danmei &amp; Xianxia Magic</span>
+                <strong id="count-chinese">3 Posts →</strong>
+              </div>
+            </div>
+          </a>
+
+          <a href="taiwanese-bl.html" class="region-card">
+            <img src="assets/images/taiwanese-bl.svg" alt="Taiwanese BL Realm" />
+            <div class="region-card-body">
+              <span class="region-pill pill-taiwanese">Taiwanese BL</span>
+              <h3 class="region-card-title">Taiwanese BL</h3>
+              <div class="region-card-meta">
+                <span>Coastal Twilight Romance</span>
+                <strong id="count-taiwanese">3 Posts →</strong>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community BL Feed -->
+    <section class="section" id="feed">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Latest BL Fantasy Posts</h2>
+            <p class="section-subtitle">
+              Showing <strong id="result-count">12 posts</strong> across all fandoms — click any card to read &amp; comment.
+            </p>
+          </div>
+          <a href="create-post.html" class="btn btn-primary btn-sm">+ Write New Post</a>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-top">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="search-input" placeholder="Search BL stories, dramas, tropes (e.g. Soulmates, Xianxia, Campus)..." />
+            </div>
+
+            <select id="region-filter" class="select-control" aria-label="Filter by BL Region">
+              <option value="all">All BL Realms</option>
+              <option value="korean">Korean BL</option>
+              <option value="thai">Thai BL</option>
+              <option value="chinese">Chinese BL</option>
+              <option value="taiwanese">Taiwanese BL</option>
+            </select>
+
+            <select id="sort-select" class="select-control" aria-label="Sort Posts">
+              <option value="latest">Sort: Latest</option>
+              <option value="popular">Sort: Most Loved ♥</option>
+              <option value="discussed">Sort: Most Comments 💬</option>
+            </select>
+          </div>
+
+          <div class="chip-row" id="type-chips">
+            <button class="chip active" data-type="all">All Moods</button>
+            <button class="chip" data-type="Fantasy Story">✨ Fantasy Story</button>
+            <button class="chip" data-type="Drama Spotlight">🎬 Drama Spotlight</button>
+            <button class="chip" data-type="Fan Theory">🔮 Fan Theory</button>
+            <button class="chip" data-type="Ship Appreciation">💕 Ship Appreciation</button>
+          </div>
+        </div>
+
+        <div class="posts-grid" id="posts-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    BLApp.initChrome("home");
+    BLApp.updateRegionStats();
+    BLApp.initFeed({ fixedRegion: "all" });
+  </script>
+</body>
+</html>
