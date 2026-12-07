@@ -19,6 +19,36 @@
     setTheme,
   } = global.BLStore;
 
+  const ADMIN_KEY = "cha";
+  const ADMIN_STORAGE_KEY = "moonlit_bl_admin_v1";
+
+  function isAdmin() {
+    return localStorage.getItem(ADMIN_STORAGE_KEY) === "true";
+  }
+
+  function setAdminMode(enabled) {
+    if (enabled) {
+      localStorage.setItem(ADMIN_STORAGE_KEY, "true");
+    } else {
+      localStorage.removeItem(ADMIN_STORAGE_KEY);
+    }
+    document.body.classList.toggle("is-admin", enabled);
+  }
+
+  function syncAdminModeFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const adminParam = params.get("admin");
+    if (adminParam === ADMIN_KEY) {
+      setAdminMode(true);
+      showToast("Admin Mode Unlocked 🔓");
+    } else if (adminParam === "logout") {
+      setAdminMode(false);
+      showToast("Admin Mode Locked 🔒");
+    } else {
+      document.body.classList.toggle("is-admin", isAdmin());
+    }
+  }
+
   function escapeHTML(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -49,6 +79,7 @@
      ======================================================================== */
   function initChrome(activePage) {
     setTheme(getTheme());
+    syncAdminModeFromUrl();
 
     const navPlaceholder = document.getElementById("site-navbar");
     if (navPlaceholder) {
@@ -79,7 +110,8 @@
               <button class="icon-btn" id="theme-toggle" title="Switch Theme" aria-label="Switch Theme">
                 ${getTheme() === "dark" ? "☀️" : "🌙"}
               </button>
-              <a href="create-post.html" class="btn btn-primary btn-sm">+ Create Post</a>
+              <a href="create-post.html" class="btn btn-primary btn-sm admin-only">+ Create Post</a>
+              <button class="icon-btn admin-only" id="admin-lock-btn" title="Lock Admin Mode" aria-label="Lock Admin Mode">🔓</button>
               <button class="icon-btn mobile-toggle" id="mobile-toggle" aria-label="Menu">☰</button>
             </div>
           </div>
@@ -92,6 +124,14 @@
         setTheme(next);
         themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
         showToast(next === "dark" ? "Midnight Velvet Mode" : "Soft Blossom Mode");
+      });
+
+      document.getElementById("admin-lock-btn")?.addEventListener("click", () => {
+        setAdminMode(false);
+        showToast("Admin Mode Locked 🔒");
+        if (window.location.pathname.endsWith("create-post.html")) {
+          window.location.reload();
+        }
       });
 
       const mobileBtn = document.getElementById("mobile-toggle");
@@ -131,15 +171,15 @@
               <div>
                 <h4 class="footer-title">Community</h4>
                 <ul class="footer-links">
-                  <li><a href="create-post.html">Write a BL Post</a></li>
+                  <li class="admin-only-block"><a href="create-post.html">Write a BL Post</a></li>
                   <li><a href="saved.html">Saved Watchlist</a></li>
                   <li><a href="index.html#feed">Trending Stories</a></li>
                 </ul>
               </div>
-              <div>
-                <h4 class="footer-title">Quick Post</h4>
+              <div class="admin-only-block">
+                <h4 class="footer-title">Admin Quick Post</h4>
                 <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 12px;">
-                  Have a BL fantasy or ship review on your mind? Share it with the fandom!
+                  Have a BL fantasy or ship review on your mind? Publish it now!
                 </p>
                 <a href="create-post.html" class="btn btn-primary btn-sm">Publish Now</a>
               </div>
@@ -320,17 +360,20 @@
       if (posts.length === 0) {
         const createHref =
           fixedRegion !== "all" ? `create-post.html?region=${fixedRegion}` : "create-post.html";
+        const canCreate = mode !== "saved" && isAdmin();
         grid.innerHTML = `
           <div class="empty-state" style="grid-column: 1 / -1;">
             <h3>No BL posts match right now ✨</h3>
             <p>${
               mode === "saved"
                 ? "Explore Korean, Thai, Chinese, or Taiwanese BL posts and tap ☆ or ♥ to save your favorites here."
-                : "Try clearing your search filter or be the first to write a fantasy post for this mood!"
+                : "Try clearing your search filter or check back soon for new BL fantasy stories!"
             }</p>
-            <a href="${mode === "saved" ? "index.html" : createHref}" class="btn btn-primary">
-              ${mode === "saved" ? "Explore BL Stories" : "+ Write a BL Post"}
-            </a>
+            ${
+              canCreate
+                ? `<a href="${createHref}" class="btn btn-primary">+ Write a BL Post</a>`
+                : `<a href="index.html" class="btn btn-primary">Explore All Stories</a>`
+            }
           </div>
         `;
         return;
@@ -413,7 +456,7 @@
       <div style="margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <a href="${region.page}" class="btn btn-secondary btn-sm">← Back to ${escapeHTML(region.name)}</a>
         ${
-          post.isUserPost
+          post.isUserPost && isAdmin()
             ? `<button id="delete-post-btn" class="btn btn-secondary btn-sm" style="border-color: #ef4444; color: #f87171;">🗑 Delete My Post</button>`
             : ""
         }
@@ -563,6 +606,35 @@
      Create Post Page (create-post.html)
      ======================================================================== */
   function initCreatePost() {
+    const adminGate = document.getElementById("admin-gate");
+    const unlockForm = document.getElementById("admin-unlock-form");
+    const lockBtn = document.getElementById("composer-lock-btn");
+
+    const syncGateVisibility = () => {
+      if (adminGate) {
+        adminGate.style.display = isAdmin() ? "none" : "block";
+      }
+    };
+    syncGateVisibility();
+
+    unlockForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = document.getElementById("admin-key-input")?.value.trim();
+      if (entered === ADMIN_KEY) {
+        setAdminMode(true);
+        syncGateVisibility();
+        showToast("Admin Studio Unlocked! 🔓");
+      } else {
+        showToast("Incorrect Admin Key ❌");
+      }
+    });
+
+    lockBtn?.addEventListener("click", () => {
+      setAdminMode(false);
+      syncGateVisibility();
+      showToast("Admin Mode Locked 🔒");
+    });
+
     const form = document.getElementById("create-post-form");
     if (!form) return;
 
@@ -740,6 +812,46 @@
       setTimeout(() => {
         window.location.href = `post.html?id=${encodeURIComponent(created.id)}`;
       }, 650);
+    });
+
+    document.getElementById("copy-json-btn")?.addEventListener("click", async () => {
+      const paragraphs = contentInput.value
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      const tags = tagsInput.value
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (!titleInput.value.trim() || paragraphs.length === 0) {
+        showToast("Fill in Title and Content before copying JSON!");
+        return;
+      }
+
+      const jsonObj = {
+        id: `${regionInput.value.slice(0, 3)}-${Date.now()}`,
+        region: regionInput.value,
+        type: typeInput.value,
+        drama: dramaInput.value.trim() || "Original BL Fantasy",
+        title: titleInput.value.trim(),
+        excerpt: paragraphs[0].slice(0, 155) + (paragraphs[0].length > 155 ? "..." : ""),
+        content: paragraphs,
+        tags: tags.length ? tags : ["BL Fantasy"],
+        cover: selectedCover,
+        author: authorInput.value.trim() || "Moonlit Admin",
+        date: new Date().toISOString().slice(0, 10),
+        likes: 1,
+        comments: [],
+      };
+
+      const snippet = JSON.stringify(jsonObj, null, 2) + ",";
+      try {
+        await navigator.clipboard.writeText(snippet);
+        showToast("Copied Post JSON! Paste into SEED_POSTS in js/data.js 📋");
+      } catch {
+        prompt("Copy this Post JSON and paste into SEED_POSTS in js/data.js:", snippet);
+      }
     });
   }
 
