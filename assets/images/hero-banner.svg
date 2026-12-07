@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#09071a"/>
+      <stop offset="45%" stop-color="#1e113a"/>
+      <stop offset="80%" stop-color="#431a5e"/>
+      <stop offset="100%" stop-color="#832b6b"/>
+    </linearGradient>
+    <radialGradient id="aurora1" cx="68%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#f472b6" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#09071a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonGlow" cx="78%" cy="22%" r="22%">
+      <stop offset="0%" stop-color="#fff7d6" stop-opacity="0.9"/>
+      <stop offset="35%" stop-color="#fde68a" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff3b0"/>
+      <stop offset="45%" stop-color="#fbbf24" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rooftop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#151029"/>
+      <stop offset="100%" stop-color="#070510"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#aurora1)"/>
+  <rect width="1600" height="900" fill="url(#moonGlow)"/>
+
+  <!-- Stars -->
+  <g fill="#fff8ff" opacity="0.85">
+    <circle cx="120" cy="110" r="2"/><circle cx="240" cy="70" r="1.5"/><circle cx="380" cy="150" r="2.2"/>
+    <circle cx="520" cy="88" r="1.4"/><circle cx="670" cy="130" r="2.5"/><circle cx="810" cy="64" r="1.8"/>
+    <circle cx="940" cy="145" r="2"/><circle cx="1090" cy="95" r="1.6"/><circle cx="1410" cy="120" r="2.4"/>
+    <circle cx="1490" cy="240" r="1.8"/><circle cx="180" cy="240" r="1.7"/><circle cx="460" cy="220" r="1.5"/>
+    <circle cx="1160" cy="250" r="2.1"/><circle cx="1320" cy="310" r="1.6"/>
+  </g>
+
+  <!-- Crescent Moon -->
+  <path d="M1260 120 A82 82 0 1 0 1335 235 A64 64 0 1 1 1260 120 Z" fill="#fef3c7" opacity="0.95"/>
+
+  <!-- Distant City Skyline -->
+  <g fill="#120c26" opacity="0.9">
+    <rect x="0" y="540" width="120" height="360"/><rect x="130" y="480" width="95" height="420"/>
+    <rect x="235" y="520" width="140" height="380"/><rect x="385" y="440" width="110" height="460"/>
+    <rect x="505" y="500" width="150" height="400"/><rect x="670" y="460" width="100" height="440"/>
+    <rect x="780" y="530" width="130" height="370"/><rect x="920" y="450" width="120" height="450"/>
+    <rect x="1055" y="495" width="145" height="405"/><rect x="1210" y="430" width="115" height="470"/>
+    <rect x="1340" y="510" width="130" height="390"/><rect x="1480" y="470" width="120" height="430"/>
+  </g>
+
+  <!-- City Bokeh Windows -->
+  <g fill="#f472b6" opacity="0.35">
+    <circle cx="165" cy="540" r="14"/><circle cx="430" cy="510" r="18"/><circle cx="965" cy="520" r="16"/>
+    <circle cx="1260" cy="500" r="20"/><circle cx="560" cy="560" r="12"/><circle cx="1110" cy="555" r="15"/>
+  </g>
+  <g fill="#fbbf24" opacity="0.45">
+    <rect x="155" y="510" width="8" height="12" rx="2"/><rect x="175" y="510" width="8" height="12" rx="2"/>
+    <rect x="415" y="475" width="10" height="14" rx="2"/><rect x="435" y="475" width="10" height="14" rx="2"/>
+    <rect x="955" y="485" width="9" height="13" rx="2"/><rect x="1250" y="465" width="10" height="14" rx="2"/>
+  </g>
+
+  <!-- Floating Sky Lanterns -->
+  <g>
+    <circle cx="340" cy="310" r="46" fill="url(#lanternGlow)"/>
+    <rect x="328" y="290" width="24" height="34" rx="7" fill="#fbbf24"/>
+    <circle cx="610" cy="240" r="55" fill="url(#lanternGlow)"/>
+    <rect x="596" y="218" width="28" height="38" rx="8" fill="#fcd34d"/>
+    <circle cx="880" cy="285" r="42" fill="url(#lanternGlow)"/>
+    <rect x="869" y="268" width="22" height="30" rx="6" fill="#fbbf24"/>
+    <circle cx="1060" cy="195" r="62" fill="url(#lanternGlow)"/>
+    <rect x="1044" y="170" width="32" height="44" rx="9" fill="#fde68a"/>
+    <circle cx="1410" cy="340" r="44" fill="url(#lanternGlow)"/>
+    <rect x="1399" y="322" width="22" height="30" rx="6" fill="#fbbf24"/>
+    <circle cx="760" cy="390" r="32" fill="url(#lanternGlow)"/>
+    <rect x="752" y="378" width="16" height="22" rx="5" fill="#fcd34d"/>
+  </g>
+
+  <!-- Rooftop Terrace & Railing -->
+  <polygon points="0,715 1600,660 1600,900 0,900" fill="url(#rooftop)"/>
+  <line x1="0" y1="670" x2="1600" y2="625" stroke="#a855f7" stroke-width="5" opacity="0.55"/>
+  <line x1="0" y1="695" x2="1600" y2="648" stroke="#f472b6" stroke-width="2" opacity="0.4"/>
+
+  <!-- Two Young Men Silhouettes on Rooftop -->
+  <g fill="#0b0816">
+    <!-- Left figure -->
+    <ellipse cx="970" cy="510" rx="26" ry="29"/>
+    <path d="M944 504 Q968 475 998 502 Q990 480 966 482 Z" fill="#18122b"/>
+    <path d="M934 544 Q970 532 1006 544 L1022 695 L924 695 Z"/>
+    <path d="M924 695 L936 860 L965 860 L970 725 L980 860 L1010 860 L1022 695 Z"/>
+    <!-- Right figure leaning slightly closer -->
+    <ellipse cx="1055" cy="522" rx="25" ry="28"/>
+    <path d="M1028 515 Q1055 486 1082 518 Q1074 494 1048 494 Z" fill="#18122b"/>
+    <path d="M1020 554 Q1055 544 1090 556 L1102 695 L1012 695 Z"/>
+    <path d="M1012 695 L1022 860 L1052 860 L1058 725 L1068 860 L1096 860 L1102 695 Z"/>
+    <!-- Joined hands / arm gesture -->
+    <path d="M1002 580 Q1016 618 1024 630" stroke="#0b0816" stroke-width="18" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- Rim lighting around silhouettes -->
+  <path d="M944 510 Q940 550 924 695" stroke="#f472b6" stroke-width="3" opacity="0.65" fill="none"/>
+  <path d="M1082 522 Q1092 560 1102 695" stroke="#fbbf24" stroke-width="3" opacity="0.55" fill="none"/>
+
+  <!-- Cherry Blossom Petals Drifting -->
+  <g fill="#f9a8d4" opacity="0.75">
+    <ellipse cx="220" cy="390" rx="8" ry="4" transform="rotate(25 220 390)"/>
+    <ellipse cx="470" cy="430" rx="7" ry="3.5" transform="rotate(-30 470 430)"/>
+    <ellipse cx="790" cy="480" rx="9" ry="4" transform="rotate(40 790 480)"/>
+    <ellipse cx="1180" cy="410" rx="8" ry="4" transform="rotate(-15 1180 410)"/>
+    <ellipse cx="1360" cy="460" rx="7" ry="3.5" transform="rotate(35 1360 460)"/>
+  </g>
+</svg>

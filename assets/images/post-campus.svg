@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <linearGradient id="libBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#291d3a"/>
+      <stop offset="60%" stop-color="#4c2c59"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="sunbeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#libBg)"/>
+
+  <!-- Tall Arched Library Window -->
+  <path d="M220 560 L220 220 A160 160 0 0 1 540 220 L540 560 Z" fill="#fef3c7" opacity="0.28" stroke="#fde68a" stroke-width="5"/>
+  <polygon points="220,220 540,220 980,800 360,800" fill="url(#sunbeam)"/>
+
+  <!-- Bookshelves -->
+  <g fill="#1c1229" opacity="0.85">
+    <rect x="0" y="90" width="175" height="620"/><rect x="780" y="90" width="420" height="620"/>
+  </g>
+
+  <!-- Study Desk & Stacked Books -->
+  <rect x="0" y="560" width="1200" height="240" fill="#23142e"/>
+  <rect x="820" y="510" width="120" height="25" rx="4" fill="#f472b6" opacity="0.7"/>
+  <rect x="835" y="486" width="100" height="24" rx="4" fill="#a855f7" opacity="0.75"/>
+
+  <!-- Two Students Sharing Headphones -->
+  <g fill="#140c1f">
+    <ellipse cx="470" cy="400" rx="34" ry="38"/>
+    <path d="M412 448 Q470 432 528 450 L545 585 L395 585 Z"/>
+
+    <ellipse cx="595" cy="412" rx="33" ry="37"/>
+    <path d="M540 458 Q595 444 650 460 L665 585 L525 585 Z"/>
+  </g>
+  <!-- Shared Headphone Wire -->
+  <path d="M495 405 Q532 465 568 415" stroke="#fde68a" stroke-width="3.5" fill="none"/>
+</svg>

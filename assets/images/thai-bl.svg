@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="tSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b1d5e"/>
+      <stop offset="42%" stop-color="#be185d"/>
+      <stop offset="78%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="62%" r="36%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#fbbf24" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#tSky)"/>
+  <rect width="1600" height="900" fill="url(#sunGlow)"/>
+
+  <!-- Setting Sun -->
+  <circle cx="800" cy="540" r="145" fill="#fef3c7" opacity="0.92"/>
+
+  <!-- Bangkok Skyline Silhouette -->
+  <path d="M0 680 L0 580 L90 580 L90 530 L170 530 L170 600 L280 600 L280 510 L360 510 L360 590 L470 590 L470 540 L560 540 L560 610 L1050 610 L1050 535 L1140 535 L1140 590 L1250 590 L1250 505 L1340 505 L1340 580 L1460 580 L1460 540 L1600 540 L1600 680 Z" fill="#230c2e" opacity="0.85"/>
+
+  <!-- Fairy String Lights Overhead -->
+  <path d="M0 160 Q400 280 800 190 Q1200 100 1600 210" stroke="#fde68a" stroke-width="3" fill="none" opacity="0.75"/>
+  <g fill="#fef08a">
+    <circle cx="150" cy="200" r="9"/><circle cx="320" cy="228" r="10"/><circle cx="510" cy="224" r="9"/>
+    <circle cx="690" cy="202" r="11"/><circle cx="890" cy="175" r="10"/><circle cx="1090" cy="155" r="9"/>
+    <circle cx="1290" cy="162" r="11"/><circle cx="1470" cy="190" r="9"/>
+  </g>
+
+  <!-- Rooftop Terrace & Bench -->
+  <rect x="0" y="670" width="1600" height="230" fill="#180822"/>
+  <rect x="520" y="640" width="560" height="36" rx="8" fill="#2c123c"/>
+
+  <!-- Two College Boys Sitting Together -->
+  <g fill="#12051c">
+    <!-- Left boy with acoustic guitar -->
+    <ellipse cx="690" cy="485" rx="26" ry="29"/>
+    <path d="M652 522 Q690 508 728 522 L738 655 L645 655 Z"/>
+    <!-- Guitar silhouette -->
+    <ellipse cx="705" cy="605" rx="34" ry="42" transform="rotate(-18 705 605)" fill="#3b164e"/>
+    <rect x="720" y="520" width="11" height="80" transform="rotate(-24 720 520)" fill="#3b164e"/>
+
+    <!-- Right boy leaning head near his shoulder -->
+    <ellipse cx="792" cy="500" rx="25" ry="28"/>
+    <path d="M754 534 Q792 522 830 536 L836 655 L746 655 Z"/>
+  </g>
+
+  <!-- Warm Golden Bokeh -->
+  <g fill="#fde68a" opacity="0.35">
+    <circle cx="240" cy="430" r="24"/><circle cx="420" cy="360" r="18"/><circle cx="1180" cy="380" r="28"/>
+    <circle cx="1360" cy="450" r="20"/><circle cx="980" cy="320" r="15"/>
+  </g>
+</svg>

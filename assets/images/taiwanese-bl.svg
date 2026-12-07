@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="twSky" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="48%" stop-color="#7c3aed"/>
+      <stop offset="78%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="50%" stop-color="#1e3a5f"/>
+      <stop offset="100%" stop-color="#091124"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="580" fill="url(#twSky)"/>
+  <circle cx="1140" cy="470" r="110" fill="#fef3c7" opacity="0.88"/>
+
+  <!-- Ocean & Twilight Reflection -->
+  <rect x="0" y="560" width="1600" height="340" fill="url(#sea)"/>
+  <g fill="#fda4af" opacity="0.45">
+    <ellipse cx="1140" cy="600" rx="180" ry="12"/><ellipse cx="1140" cy="640" rx="130" ry="9"/>
+    <ellipse cx="1140" cy="685" rx="90" ry="7"/>
+  </g>
+
+  <!-- Coastal Station Platform & Iron Railing -->
+  <rect x="0" y="680" width="1600" height="220" fill="#111827"/>
+  <line x1="0" y1="620" x2="1600" y2="620" stroke="#38bdf8" stroke-width="5" opacity="0.5"/>
+  <line x1="0" y1="650" x2="1600" y2="650" stroke="#94a3b8" stroke-width="3" opacity="0.4"/>
+
+  <!-- Vintage Station Lamp -->
+  <rect x="310" y="290" width="10" height="390" fill="#0f172a"/>
+  <circle cx="315" cy="285" r="24" fill="#fde68a" opacity="0.9"/>
+
+  <!-- Two Young Men Leaning by the Sea Railing -->
+  <g fill="#0b1020">
+    <ellipse cx="640" cy="490" rx="25" ry="28"/>
+    <path d="M605 524 Q640 510 675 526 L685 680 L595 680 Z"/>
+
+    <ellipse cx="725" cy="498" rx="24" ry="27"/>
+    <path d="M692 532 Q725 520 758 534 L766 680 L682 680 Z"/>
+  </g>
+  <path d="M672 528 Q686 550 694 560" stroke="#0b1020" stroke-width="14" stroke-linecap="round" fill="none"/>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <radialGradient id="gothicRose" cx="50%" cy="38%" r="42%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#881337" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#09040f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="#09040f"/>
+  <rect width="1200" height="800" fill="url(#gothicRose)"/>
+
+  <!-- Cathedral Stained Glass Rose Window -->
+  <circle cx="600" cy="300" r="190" fill="#1b091f" stroke="#fda4af" stroke-width="5" opacity="0.8"/>
+  <circle cx="600" cy="300" r="145" fill="none" stroke="#e11d48" stroke-width="3" opacity="0.7"/>
+  <circle cx="600" cy="300" r="75" fill="none" stroke="#fbbf24" stroke-width="2.5" opacity="0.7"/>
+  <g stroke="#fda4af" stroke-width="2" opacity="0.45">
+    <line x1="600" y1="110" x2="600" y2="490"/><line x1="410" y1="300" x2="790" y2="300"/>
+    <line x1="465" y1="165" x2="735" y2="435"/><line x1="735" y1="165" x2="465" y2="435"/>
+  </g>
+
+  <!-- Balcony Balustrade -->
+  <rect x="0" y="610" width="1200" height="190" fill="#120718"/>
+
+  <!-- Silver-haired Vampire Noble & Dark-haired Young Man -->
+  <g>
+    <ellipse cx="520" cy="380" rx="30" ry="34" fill="#181224"/>
+    <path d="M488 370 Q520 330 554 374 Q538 340 502 342 Z" fill="#e2e8f0"/>
+    <path d="M468 422 Q520 406 572 422 L590 615 L452 615 Z" fill="#150b21"/>
+
+    <ellipse cx="645" cy="396" rx="29" ry="33" fill="#0f0917"/>
+    <path d="M598 436 Q645 422 692 438 L708 615 L582 615 Z" fill="#1e132b"/>
+  </g>
+
+  <!-- Crimson Roses -->
+  <g fill="#e11d48" opacity="0.9">
+    <circle cx="140" cy="600" r="22"/><circle cx="210" cy="630" r="18"/>
+    <circle cx="990" cy="625" r="20"/><circle cx="1065" cy="595" r="24"/>
+  </g>
+</svg>

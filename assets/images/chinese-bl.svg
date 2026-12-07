@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#080b1c"/>
+      <stop offset="55%" stop-color="#152238"/>
+      <stop offset="100%" stop-color="#2c1d3d"/>
+    </linearGradient>
+    <radialGradient id="fullMoon" cx="50%" cy="32%" r="28%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#e0f2fe" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#cSky)"/>
+  <rect width="1600" height="900" fill="url(#fullMoon)"/>
+
+  <!-- Giant Silver Moon -->
+  <circle cx="800" cy="285" r="155" fill="#f8fafc" opacity="0.92"/>
+
+  <!-- Misty Xianxia Mountain Peaks -->
+  <path d="M0 620 L180 340 L370 540 L560 310 L760 560 L980 290 L1180 530 L1380 350 L1600 600 L1600 900 L0 900 Z" fill="#0f172a" opacity="0.82"/>
+  <path d="M0 660 L260 440 L480 610 L710 420 L920 620 L1170 410 L1410 590 L1600 470 L1600 900 L0 900 Z" fill="#111827" opacity="0.9"/>
+
+  <!-- Jade Lotus Pond -->
+  <rect x="0" y="670" width="1600" height="230" fill="#091526"/>
+  <ellipse cx="800" cy="740" rx="520" ry="38" fill="#bae6fd" opacity="0.16"/>
+
+  <!-- Arched Stone Bridge -->
+  <path d="M360 700 Q800 500 1240 700 L1240 735 Q800 545 360 735 Z" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+
+  <!-- Cultivator 1 (White Robes) & Cultivator 2 (Crimson-Black Robes) -->
+  <g>
+    <!-- White robe figure -->
+    <ellipse cx="725" cy="468" rx="21" ry="24" fill="#0f172a"/>
+    <path d="M695 496 Q725 485 755 496 L780 615 L675 615 Z" fill="#f1f5f9"/>
+    <path d="M712 450 Q690 475 685 520" stroke="#f8fafc" stroke-width="5" fill="none"/>
+
+    <!-- Crimson-black robe figure -->
+    <ellipse cx="875" cy="468" rx="21" ry="24" fill="#0f172a"/>
+    <path d="M845 496 Q875 485 905 496 L928 615 L822 615 Z" fill="#18181b"/>
+    <path d="M848 502 L898 502 L910 615 L892 615 Z" fill="#dc2626" opacity="0.85"/>
+    <path d="M890 450 Q912 475 916 520" stroke="#ef4444" stroke-width="5" fill="none"/>
+  </g>
+
+  <!-- Glowing Lotus Blossoms & Spirit Particles -->
+  <g fill="#f472b6" opacity="0.85">
+    <ellipse cx="260" cy="790" rx="28" ry="12"/><ellipse cx="480" cy="825" rx="22" ry="10"/>
+    <ellipse cx="1120" cy="810" rx="26" ry="11"/><ellipse cx="1350" cy="780" rx="30" ry="13"/>
+  </g>
+  <g fill="#fde68a" opacity="0.75">
+    <circle cx="620" cy="420" r="4"/><circle cx="800" cy="390" r="5"/><circle cx="960" cy="430" r="4"/>
+    <circle cx="770" cy="520" r="3"/><circle cx="835" cy="510" r="3.5"/>
+  </g>
+</svg>
