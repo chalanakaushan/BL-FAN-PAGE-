@@ -1186,3 +1186,51 @@ textarea.form-control {
     padding: 20px;
   }
 }
+
+/* ==========================================================================
+   Admin-Only Controls & Gate Card
+   ========================================================================== */
+.admin-only,
+.admin-only-block {
+  display: none !important;
+}
+
+body.is-admin .admin-only {
+  display: inline-flex !important;
+}
+
+body.is-admin .admin-only-block {
+  display: block !important;
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: var(--accent-emerald);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.admin-gate-card {
+  max-width: 520px;
+  margin: 36px auto;
+  text-align: center;
+}
+
+.composer-actions-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .composer-actions-row {
+    grid-template-columns: 1fr;
+  }
+}
+

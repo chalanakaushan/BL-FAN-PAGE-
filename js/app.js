@@ -6,6 +6,11 @@
   const {
     REGIONS,
     COVER_PRESETS,
+    isFirebaseConfigured,
+    onAuthChange,
+    signInAdmin,
+    signOutAdmin,
+    seedCloudStarterPosts,
     getPosts,
     getPostById,
     addPost,
@@ -21,21 +26,48 @@
 
   const ADMIN_KEY = "cha";
   const ADMIN_STORAGE_KEY = "moonlit_bl_admin_v1";
+  let cloudAdminUser = null;
+  let authListeners = [];
 
   function isAdmin() {
+    if (isFirebaseConfigured()) {
+      return Boolean(cloudAdminUser);
+    }
     return localStorage.getItem(ADMIN_STORAGE_KEY) === "true";
   }
 
+  function notifyAuthListeners() {
+    const active = isAdmin();
+    document.body.classList.toggle("is-admin", active);
+    authListeners.forEach((fn) => {
+      try {
+        fn(active);
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  }
+
   function setAdminMode(enabled) {
-    if (enabled) {
-      localStorage.setItem(ADMIN_STORAGE_KEY, "true");
-    } else {
-      localStorage.removeItem(ADMIN_STORAGE_KEY);
+    if (!isFirebaseConfigured()) {
+      if (enabled) {
+        localStorage.setItem(ADMIN_STORAGE_KEY, "true");
+      } else {
+        localStorage.removeItem(ADMIN_STORAGE_KEY);
+      }
     }
-    document.body.classList.toggle("is-admin", enabled);
+    notifyAuthListeners();
   }
 
   function syncAdminModeFromUrl() {
+    if (isFirebaseConfigured()) {
+      onAuthChange((user) => {
+        cloudAdminUser = user;
+        notifyAuthListeners();
+      });
+      return;
+    }
+
     const params = new URLSearchParams(window.location.search);
     const adminParam = params.get("admin");
     if (adminParam === ADMIN_KEY) {
@@ -45,7 +77,7 @@
       setAdminMode(false);
       showToast("Admin Mode Locked 🔒");
     } else {
-      document.body.classList.toggle("is-admin", isAdmin());
+      notifyAuthListeners();
     }
   }
 
@@ -126,8 +158,12 @@
         showToast(next === "dark" ? "Midnight Velvet Mode" : "Soft Blossom Mode");
       });
 
-      document.getElementById("admin-lock-btn")?.addEventListener("click", () => {
-        setAdminMode(false);
+      document.getElementById("admin-lock-btn")?.addEventListener("click", async () => {
+        if (isFirebaseConfigured()) {
+          await signOutAdmin();
+        } else {
+          setAdminMode(false);
+        }
         showToast("Admin Mode Locked 🔒");
         if (window.location.pathname.endsWith("create-post.html")) {
           window.location.reload();
@@ -259,11 +295,11 @@
 
   function bindCardActions(container) {
     if (!container) return;
-    container.addEventListener("click", (e) => {
+    container.addEventListener("click", async (e) => {
       const likeBtn = e.target.closest(".js-like-btn");
       if (likeBtn) {
         const id = likeBtn.dataset.id;
-        const { isNowLiked, likes } = toggleLike(id);
+        const { isNowLiked, likes } = await toggleLike(id);
         likeBtn.classList.toggle("liked", isNowLiked);
         const countEl = likeBtn.querySelector(".js-like-count");
         if (countEl) countEl.textContent = String(likes);
@@ -307,9 +343,14 @@
 
     let activeType = "all";
     let savedTab = "saved";
+    let cachedPosts = null;
 
-    function render() {
-      let posts = getPosts();
+    async function render() {
+      if (!cachedPosts) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><h3>Loading BL stories... 🌙</h3></div>`;
+        cachedPosts = await getPosts();
+      }
+      let posts = [...cachedPosts];
 
       if (mode === "saved") {
         const ids = new Set(savedTab === "saved" ? getSavedIds() : getLikedIds());
@@ -345,11 +386,15 @@
 
       const sortMode = sortSelect?.value || "latest";
       if (sortMode === "popular") {
-        posts.sort((a, b) => b.likes - a.likes);
+        posts.sort((a, b) => (b.likes || 0) - (a.likes || 0));
       } else if (sortMode === "discussed") {
         posts.sort((a, b) => (b.comments?.length || 0) - (a.comments?.length || 0));
       } else {
-        posts.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
+        posts.sort((a, b) => {
+          const msDiff = (b.createdAtMs || 0) - (a.createdAtMs || 0);
+          if (msDiff !== 0) return msDiff;
+          return b.date > a.date ? 1 : b.date < a.date ? -1 : 0;
+        });
       }
 
       const resultCount = document.getElementById("result-count");
@@ -410,8 +455,8 @@
     render();
   }
 
-  function updateRegionStats() {
-    const posts = getPosts();
+  async function updateRegionStats() {
+    const posts = await getPosts();
     const totalEl = document.getElementById("stat-total-posts");
     if (totalEl) totalEl.textContent = `${posts.length}+`;
 
@@ -427,13 +472,21 @@
   /* ========================================================================
      Post Reader Page (post.html?id=...)
      ======================================================================== */
-  function initPostReader() {
+  async function initPostReader() {
     const root = document.getElementById("reader-root");
     if (!root) return;
 
+    root.innerHTML = `<div class="empty-state"><h3>Loading story... 🌙</h3></div>`;
+
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
-    const post = id ? getPostById(id) : getPosts()[0];
+    let post = null;
+    if (id) {
+      post = await getPostById(id);
+    } else {
+      const all = await getPosts();
+      post = all[0] || null;
+    }
 
     if (!post) {
       root.innerHTML = `
@@ -450,16 +503,14 @@
     const region = REGIONS[post.region] || REGIONS.korean;
     const isLiked = new Set(getLikedIds()).has(post.id);
     const isSaved = new Set(getSavedIds()).has(post.id);
-    const comments = post.comments || [];
+    const comments = [...(post.comments || [])].sort(
+      (a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)
+    );
 
     root.innerHTML = `
       <div style="margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <a href="${region.page}" class="btn btn-secondary btn-sm">← Back to ${escapeHTML(region.name)}</a>
-        ${
-          post.isUserPost && isAdmin()
-            ? `<button id="delete-post-btn" class="btn btn-secondary btn-sm" style="border-color: #ef4444; color: #f87171;">🗑 Delete My Post</button>`
-            : ""
-        }
+        <button id="delete-post-btn" class="btn btn-secondary btn-sm admin-only" style="border-color: #ef4444; color: #f87171;">🗑 Delete Post</button>
       </div>
 
       <article class="reader-hero">
@@ -525,16 +576,17 @@
     // Related posts
     const relatedEl = document.getElementById("related-posts");
     if (relatedEl) {
-      const related = getPosts()
+      const all = await getPosts();
+      const related = all
         .filter((p) => p.id !== post.id && p.region === post.region)
         .slice(0, 3);
       relatedEl.innerHTML = related.map(renderPostCard).join("");
       bindCardActions(relatedEl);
     }
 
-    document.getElementById("reader-like-btn")?.addEventListener("click", (e) => {
+    document.getElementById("reader-like-btn")?.addEventListener("click", async (e) => {
       const btn = e.currentTarget;
-      const { isNowLiked, likes } = toggleLike(post.id);
+      const { isNowLiked, likes } = await toggleLike(post.id);
       document.getElementById("reader-like-count").textContent = String(likes);
       btn.style.borderColor = isNowLiked ? "var(--accent-rose)" : "";
       btn.style.color = isNowLiked ? "var(--accent-rose)" : "";
@@ -560,25 +612,37 @@
       }
     });
 
-    document.getElementById("delete-post-btn")?.addEventListener("click", () => {
-      deletePost(post.id);
-      showToast("Post deleted");
-      setTimeout(() => {
-        window.location.href = region.page;
-      }, 600);
+    document.getElementById("delete-post-btn")?.addEventListener("click", async () => {
+      if (!confirm("Delete this post permanently?")) return;
+      try {
+        await deletePost(post.id);
+        showToast("Post deleted");
+        setTimeout(() => {
+          window.location.href = region.page;
+        }, 600);
+      } catch (err) {
+        showToast("Delete failed: " + (err.message || "Check admin login"));
+      }
     });
 
-    document.getElementById("comment-form")?.addEventListener("submit", (e) => {
+    document.getElementById("comment-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const authorInput = document.getElementById("comment-author");
       const textInput = document.getElementById("comment-text");
-      const created = addComment(post.id, authorInput.value, textInput.value);
-      if (created) {
-        const updated = getPostById(post.id);
-        document.getElementById("comments-list").innerHTML = renderCommentsList(updated.comments);
-        document.getElementById("comment-count").textContent = String(updated.comments.length);
-        textInput.value = "";
-        showToast("Comment posted! 💬");
+      try {
+        const created = await addComment(post.id, authorInput.value, textInput.value);
+        if (created) {
+          const updated = await getPostById(post.id);
+          const sorted = [...(updated?.comments || [created])].sort(
+            (a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)
+          );
+          document.getElementById("comments-list").innerHTML = renderCommentsList(sorted);
+          document.getElementById("comment-count").textContent = String(sorted.length);
+          textInput.value = "";
+          showToast("Comment posted! 💬");
+        }
+      } catch (err) {
+        showToast("Could not post comment: " + (err.message || "Try again"));
       }
     });
   }
@@ -605,10 +669,51 @@
   /* ========================================================================
      Create Post Page (create-post.html)
      ======================================================================== */
+  function compressImageFile(file, maxWidth = 1000, quality = 0.8) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = evt.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
   function initCreatePost() {
     const adminGate = document.getElementById("admin-gate");
     const unlockForm = document.getElementById("admin-unlock-form");
+    const emailGroup = document.getElementById("admin-email-group");
+    const emailInput = document.getElementById("admin-email-input");
+    const keyInput = document.getElementById("admin-key-input");
+    const gateDesc = document.getElementById("admin-gate-desc");
     const lockBtn = document.getElementById("composer-lock-btn");
+    const cloudBadge = document.getElementById("cloud-status-badge");
+
+    const firebaseReady = isFirebaseConfigured();
+    if (firebaseReady) {
+      if (emailGroup) emailGroup.style.display = "block";
+      if (emailInput) emailInput.required = true;
+      if (keyInput) keyInput.placeholder = "Enter Admin Password...";
+      if (cloudBadge) cloudBadge.textContent = "☁️ Firebase Cloud Connected";
+    } else {
+      if (gateDesc) {
+        gateDesc.textContent =
+          "Firebase is not configured yet in js/firebase-config.js (running in Local Mode). Enter your local Admin Key to preview.";
+      }
+      if (cloudBadge) cloudBadge.textContent = "💾 Local Mode (Add Firebase Config)";
+    }
 
     const syncGateVisibility = () => {
       if (adminGate) {
@@ -616,10 +721,36 @@
       }
     };
     syncGateVisibility();
+    authListeners.push(async (loggedIn) => {
+      syncGateVisibility();
+      if (loggedIn && firebaseReady) {
+        try {
+          const seeded = await seedCloudStarterPosts();
+          if (seeded) showToast("Starter BL posts synced to Cloud ☁️");
+        } catch (err) {
+          console.warn("Starter seed skipped:", err);
+        }
+      }
+    });
 
-    unlockForm?.addEventListener("submit", (e) => {
+    unlockForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const entered = document.getElementById("admin-key-input")?.value.trim();
+      if (firebaseReady) {
+        const submitBtn = document.getElementById("admin-login-submit");
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          await signInAdmin(emailInput.value, keyInput.value);
+          await seedCloudStarterPosts().catch(() => {});
+          showToast("Signed in to Cloud Admin Studio! 🔓");
+        } catch (err) {
+          showToast(err.message || "Admin sign-in failed ❌");
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+        return;
+      }
+
+      const entered = keyInput?.value.trim();
       if (entered === ADMIN_KEY) {
         setAdminMode(true);
         syncGateVisibility();
@@ -629,8 +760,12 @@
       }
     });
 
-    lockBtn?.addEventListener("click", () => {
-      setAdminMode(false);
+    lockBtn?.addEventListener("click", async () => {
+      if (firebaseReady) {
+        await signOutAdmin();
+      } else {
+        setAdminMode(false);
+      }
       syncGateVisibility();
       showToast("Admin Mode Locked 🔒");
     });
@@ -700,17 +835,17 @@
       }
     });
 
-    fileUploadInput?.addEventListener("change", () => {
+    fileUploadInput?.addEventListener("change", async () => {
       const file = fileUploadInput.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        selectedCover = evt.target.result;
+      try {
+        selectedCover = await compressImageFile(file, 1000, 0.8);
         customUrlInput.value = "";
         updatePreview();
-        showToast("Custom cover image loaded!");
-      };
-      reader.readAsDataURL(file);
+        showToast("Custom cover image optimized & loaded!");
+      } catch {
+        showToast("Could not load image file");
+      }
     });
 
     // Quick trope chip filler
@@ -780,7 +915,7 @@
     });
     updatePreview();
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const paragraphs = contentInput.value
         .split(/\n+/)
@@ -797,21 +932,35 @@
         .map((s) => s.trim())
         .filter(Boolean);
 
-      const created = addPost({
-        region: regionInput.value,
-        type: typeInput.value,
-        drama: dramaInput.value,
-        title: titleInput.value,
-        author: authorInput.value,
-        tags,
-        cover: selectedCover,
-        content: paragraphs,
-      });
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "⏳ Publishing...";
+      }
 
-      showToast("Your BL post is live! ✨");
-      setTimeout(() => {
-        window.location.href = `post.html?id=${encodeURIComponent(created.id)}`;
-      }, 650);
+      try {
+        const created = await addPost({
+          region: regionInput.value,
+          type: typeInput.value,
+          drama: dramaInput.value,
+          title: titleInput.value,
+          author: authorInput.value,
+          tags,
+          cover: selectedCover,
+          content: paragraphs,
+        });
+
+        showToast("Your BL post is live for everyone! ✨");
+        setTimeout(() => {
+          window.location.href = `post.html?id=${encodeURIComponent(created.id)}`;
+        }, 650);
+      } catch (err) {
+        showToast("Publish failed: " + (err.message || "Check Firebase login & rules"));
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "✨ Publish BL Post Now";
+        }
+      }
     });
 
     document.getElementById("copy-json-btn")?.addEventListener("click", async () => {

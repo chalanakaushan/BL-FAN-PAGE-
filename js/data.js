@@ -348,6 +348,35 @@
     }
   ];
 
+  let db = null;
+  let auth = null;
+  let firebaseInitialized = false;
+
+  function isFirebaseConfigured() {
+    const cfg = global.FIREBASE_CONFIG;
+    return Boolean(
+      typeof firebase !== "undefined" &&
+      cfg &&
+      cfg.apiKey &&
+      !String(cfg.apiKey).startsWith("YOUR_") &&
+      cfg.projectId &&
+      !String(cfg.projectId).startsWith("YOUR_")
+    );
+  }
+
+  function ensureFirebase() {
+    if (!isFirebaseConfigured()) return false;
+    if (!firebaseInitialized) {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(global.FIREBASE_CONFIG);
+      }
+      db = firebase.firestore();
+      auth = firebase.auth();
+      firebaseInitialized = true;
+    }
+    return true;
+  }
+
   function safeParse(raw, fallback) {
     try {
       return raw ? JSON.parse(raw) : fallback;
@@ -356,7 +385,7 @@
     }
   }
 
-  function getPosts() {
+  function getLocalPosts() {
     const stored = safeParse(localStorage.getItem(STORAGE_KEYS.POSTS), null);
     if (!stored || !Array.isArray(stored) || stored.length === 0) {
       localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(SEED_POSTS));
@@ -365,21 +394,122 @@
     return stored;
   }
 
-  function savePosts(posts) {
+  function saveLocalPosts(posts) {
     localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
   }
 
-  function getPostById(id) {
-    return getPosts().find((p) => p.id === id) || null;
+  function isAdminUser(user) {
+    if (!user) return false;
+    const allowedEmail = (global.MOONLIT_ADMIN_EMAIL || "").trim().toLowerCase();
+    if (!allowedEmail) return true;
+    return (user.email || "").toLowerCase() === allowedEmail;
   }
 
-  function addPost(newPost) {
-    const posts = getPosts();
-    const post = {
-      id: "user-" + Date.now(),
+  function onAuthChange(callback) {
+    if (!ensureFirebase()) {
+      callback(null);
+      return () => {};
+    }
+    return auth.onAuthStateChanged((user) => {
+      callback(isAdminUser(user) ? user : null);
+    });
+  }
+
+  function getCurrentAdminUser() {
+    if (!ensureFirebase()) return null;
+    const user = auth.currentUser;
+    return isAdminUser(user) ? user : null;
+  }
+
+  async function signInAdmin(email, password) {
+    if (!ensureFirebase()) {
+      throw new Error("Firebase is not configured yet in js/firebase-config.js");
+    }
+    const cred = await auth.signInWithEmailAndPassword(email.trim(), password);
+    if (!isAdminUser(cred.user)) {
+      await auth.signOut();
+      throw new Error("This account is not authorized as Admin.");
+    }
+    return cred.user;
+  }
+
+  async function signOutAdmin() {
+    if (ensureFirebase()) {
+      await auth.signOut();
+    }
+  }
+
+  async function seedCloudStarterPosts() {
+    if (!ensureFirebase()) return false;
+    const metaRef = db.collection("meta").doc("seed");
+    const metaSnap = await metaRef.get();
+    if (metaSnap.exists) return false;
+
+    const existingSnap = await db.collection("posts").limit(1).get();
+    if (!existingSnap.empty) {
+      await metaRef.set({ seeded: true, seededAt: firebase.firestore.FieldValue.serverTimestamp() });
+      return false;
+    }
+
+    const batch = db.batch();
+    const now = Date.now();
+    SEED_POSTS.forEach((post, index) => {
+      const ref = db.collection("posts").doc(post.id);
+      batch.set(ref, {
+        ...post,
+        createdAtMs: now - index * 60000,
+        createdAt: firebase.firestore.Timestamp.fromMillis(now - index * 60000),
+      });
+    });
+    batch.set(metaRef, { seeded: true, seededAt: firebase.firestore.FieldValue.serverTimestamp() });
+    await batch.commit();
+    return true;
+  }
+
+  async function getPosts() {
+    if (!ensureFirebase()) {
+      return getLocalPosts();
+    }
+
+    try {
+      const snap = await db.collection("posts").orderBy("createdAtMs", "desc").get();
+      if (snap.empty) {
+        const metaSnap = await db.collection("meta").doc("seed").get();
+        if (!metaSnap.exists) {
+          return [...SEED_POSTS];
+        }
+        return [];
+      }
+      return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    } catch (err) {
+      console.warn("Firestore read failed, falling back to local starter posts:", err);
+      return getLocalPosts();
+    }
+  }
+
+  async function getPostById(id) {
+    if (!ensureFirebase()) {
+      return getLocalPosts().find((p) => p.id === id) || null;
+    }
+
+    try {
+      const doc = await db.collection("posts").doc(id).get();
+      if (doc.exists) {
+        return { id: doc.id, ...doc.data() };
+      }
+      return SEED_POSTS.find((p) => p.id === id) || null;
+    } catch (err) {
+      console.warn("Firestore doc read failed:", err);
+      return getLocalPosts().find((p) => p.id === id) || null;
+    }
+  }
+
+  async function addPost(newPost) {
+    const nowMs = Date.now();
+    const postPayload = {
       region: newPost.region || "korean",
       type: newPost.type || "Fantasy Story",
-      drama: newPost.drama || "Original BL Fantasy",
+      drama: (newPost.drama || "Original BL Fantasy").trim(),
       title: newPost.title.trim(),
       excerpt:
         newPost.excerpt?.trim() ||
@@ -387,45 +517,84 @@
       content: Array.isArray(newPost.content) ? newPost.content : [String(newPost.content)],
       tags: newPost.tags && newPost.tags.length ? newPost.tags : ["BL Fantasy"],
       cover: newPost.cover || REGIONS[newPost.region]?.banner || "assets/images/hero-banner.svg",
-      author: newPost.author?.trim() || "Moonlit Fan",
+      author: newPost.author?.trim() || "Moonlit Admin",
       date: new Date().toISOString().slice(0, 10),
       likes: 1,
-      isUserPost: true,
       comments: [],
+      createdAtMs: nowMs,
     };
-    posts.unshift(post);
-    savePosts(posts);
-    return post;
+
+    if (!ensureFirebase()) {
+      const posts = getLocalPosts();
+      const localPost = { id: "user-" + nowMs, isUserPost: true, ...postPayload };
+      posts.unshift(localPost);
+      saveLocalPosts(posts);
+      return localPost;
+    }
+
+    const ref = await db.collection("posts").add({
+      ...postPayload,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+    return { id: ref.id, ...postPayload };
   }
 
-  function deletePost(id) {
-    const posts = getPosts().filter((p) => p.id !== id);
-    savePosts(posts);
+  async function deletePost(id) {
+    if (!ensureFirebase()) {
+      const posts = getLocalPosts().filter((p) => p.id !== id);
+      saveLocalPosts(posts);
+      return;
+    }
+
+    await db.collection("posts").doc(id).delete();
   }
 
   function getLikedIds() {
     return safeParse(localStorage.getItem(STORAGE_KEYS.LIKED), []);
   }
 
-  function toggleLike(id) {
+  async function toggleLike(id) {
     const liked = new Set(getLikedIds());
-    const posts = getPosts();
-    const target = posts.find((p) => p.id === id);
     let isNowLiked = false;
+    let delta = 0;
 
     if (liked.has(id)) {
       liked.delete(id);
-      if (target && target.likes > 0) target.likes -= 1;
       isNowLiked = false;
+      delta = -1;
     } else {
       liked.add(id);
-      if (target) target.likes += 1;
       isNowLiked = true;
+      delta = 1;
     }
 
     localStorage.setItem(STORAGE_KEYS.LIKED, JSON.stringify([...liked]));
-    savePosts(posts);
-    return { isNowLiked, likes: target ? target.likes : 0 };
+
+    if (!ensureFirebase()) {
+      const posts = getLocalPosts();
+      const target = posts.find((p) => p.id === id);
+      if (target) {
+        target.likes = Math.max(0, (target.likes || 0) + delta);
+        saveLocalPosts(posts);
+      }
+      return { isNowLiked, likes: target ? target.likes : 0 };
+    }
+
+    try {
+      const ref = db.collection("posts").doc(id);
+      const snap = await ref.get();
+      if (snap.exists) {
+        const currentLikes = snap.data().likes || 0;
+        const nextLikes = Math.max(0, currentLikes + delta);
+        await ref.update({ likes: nextLikes });
+        return { isNowLiked, likes: nextLikes };
+      }
+    } catch (err) {
+      console.warn("Cloud like update failed:", err);
+    }
+
+    const fallback = SEED_POSTS.find((p) => p.id === id);
+    return { isNowLiked, likes: Math.max(0, (fallback?.likes || 0) + (isNowLiked ? 1 : 0)) };
   }
 
   function getSavedIds() {
@@ -446,18 +615,32 @@
     return isNowSaved;
   }
 
-  function addComment(postId, author, text) {
-    const posts = getPosts();
-    const target = posts.find((p) => p.id === postId);
-    if (!target) return null;
+  async function addComment(postId, author, text) {
     const comment = {
       author: author.trim() || "BL Dreamer",
       text: text.trim(),
       date: new Date().toISOString().slice(0, 10),
+      createdAtMs: Date.now(),
     };
-    target.comments = target.comments || [];
-    target.comments.unshift(comment);
-    savePosts(posts);
+
+    if (!ensureFirebase()) {
+      const posts = getLocalPosts();
+      const target = posts.find((p) => p.id === postId);
+      if (!target) return null;
+      target.comments = target.comments || [];
+      target.comments.unshift(comment);
+      saveLocalPosts(posts);
+      return comment;
+    }
+
+    const ref = db.collection("posts").doc(postId);
+    const snap = await ref.get();
+    if (!snap.exists) {
+      await seedCloudStarterPosts().catch(() => {});
+    }
+    await ref.update({
+      comments: firebase.firestore.FieldValue.arrayUnion(comment),
+    });
     return comment;
   }
 
@@ -473,6 +656,12 @@
   global.BLStore = {
     REGIONS,
     COVER_PRESETS,
+    isFirebaseConfigured,
+    onAuthChange,
+    getCurrentAdminUser,
+    signInAdmin,
+    signOutAdmin,
+    seedCloudStarterPosts,
     getPosts,
     getPostById,
     addPost,
