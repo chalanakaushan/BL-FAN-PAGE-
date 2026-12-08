@@ -14,19 +14,22 @@
 
   <main class="section">
     <div class="container">
-      <!-- Admin Passcode Gate (Shown when not in Admin Mode) -->
+      <!-- Admin Login / Passcode Gate (Shown when not signed in as Admin) -->
       <div id="admin-gate" class="panel admin-gate-card">
         <div style="font-size: 2.3rem; margin-bottom: 10px;">🔐</div>
         <h1 class="section-title" style="font-size: 1.75rem; margin-bottom: 8px;">Admin Access Only</h1>
-        <p class="section-subtitle" style="margin-bottom: 20px;">
-          The Create Post studio is restricted to site admins. Enter your Admin Key to unlock publishing tools.
+        <p class="section-subtitle" id="admin-gate-desc" style="margin-bottom: 20px;">
+          Sign in with your Admin account to publish or manage BL posts for all visitors.
         </p>
         <form id="admin-unlock-form">
+          <div class="form-group" id="admin-email-group" style="display: none;">
+            <input type="email" id="admin-email-input" class="form-control" placeholder="Admin Email (e.g. admin@gmail.com)" />
+          </div>
           <div class="form-group">
-            <input type="password" id="admin-key-input" class="form-control" placeholder="Enter Admin Secret Key..." required />
+            <input type="password" id="admin-key-input" class="form-control" placeholder="Enter Admin Password / Key..." required />
           </div>
           <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-            <button type="submit" class="btn btn-primary">🔓 Unlock Admin Studio</button>
+            <button type="submit" id="admin-login-submit" class="btn btn-primary">🔓 Sign In as Admin</button>
             <a href="index.html" class="btn btn-secondary">← Back to Stories</a>
           </div>
         </form>
@@ -36,7 +39,10 @@
       <div id="composer-wrap" class="admin-only-block">
       <div class="section-header">
         <div>
-          <span class="admin-badge" style="margin-bottom: 8px;">🔓 Admin Studio Active</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px;">
+            <span class="admin-badge">🔓 Admin Studio Active</span>
+            <span class="admin-badge" id="cloud-status-badge">☁️ Checking Cloud...</span>
+          </div>
           <h1 class="section-title">Publish a BL Fantasy Post ✨</h1>
           <p class="section-subtitle">
             Share your original BL fantasy story, soulmate AU, ship appreciation, or drama review with the fandom.
@@ -152,6 +158,10 @@
 
   <div id="site-footer"></div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
   <script>
