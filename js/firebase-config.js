@@ -1,12 +1,6 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+// Firebase config for plain <script> tags (GitHub Pages, no bundler).
+// data.js reads window.FIREBASE_CONFIG and calls firebase.initializeApp() itself.
+window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyBbtO0bx6C3qSPB_7GXyHvydpddC3G6d2Q",
   authDomain: "web-765.firebaseapp.com",
   projectId: "web-765",
@@ -16,6 +10,5 @@ const firebaseConfig = {
   measurementId: "G-38EX487JT5"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+// Put your Firebase admin email here. If left empty, ANY signed-in user counts as admin.
+window.MOONLIT_ADMIN_EMAIL = "youradmin@email.com";
