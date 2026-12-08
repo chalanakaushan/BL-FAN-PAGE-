@@ -11,4 +11,4 @@ window.FIREBASE_CONFIG = {
 };
 
 // Put your Firebase admin email here. If left empty, ANY signed-in user counts as admin.
-window.MOONLIT_ADMIN_EMAIL = "youradmin@email.com";
+window.MOONLIT_ADMIN_EMAIL = "chalanakaushan765@email.com";
