@@ -16,6 +16,20 @@
     <!-- Hero Spotlight -->
     <section class="hero">
       <div class="container">
+        <!-- Home Language Selector & 1-Button Switcher -->
+        <div class="lang-bar notranslate" id="home-lang-bar">
+          <div class="lang-bar-info">
+            <span>🌐</span>
+            <span>Choose Language / භාෂාව තෝරන්න</span>
+          </div>
+          <div class="lang-bar-controls">
+            <select id="home-lang-select" class="select-control" aria-label="Select Language"></select>
+            <button type="button" id="home-lang-switch" class="btn btn-primary btn-sm lang-switch-btn">
+              🌐 View in සිංහල
+            </button>
+          </div>
+        </div>
+
         <div class="hero-card">
           <img class="hero-bg" src="assets/images/hero-banner.svg" alt="Moonlit BL Fantasy Rooftop Lanterns" />
           <div class="hero-overlay"></div>
@@ -166,6 +180,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/translator.js"></script>
   <script src="js/app.js"></script>
   <script>
     BLApp.initChrome("home");

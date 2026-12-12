@@ -139,6 +139,9 @@
             </nav>
 
             <div class="nav-actions">
+              <button type="button" class="btn btn-secondary btn-sm lang-switch-btn notranslate" id="nav-lang-switch" title="Switch Language">
+                🌐 සිංහල
+              </button>
               <button class="icon-btn" id="theme-toggle" title="Switch Theme" aria-label="Switch Theme">
                 ${getTheme() === "dark" ? "☀️" : "🌙"}
               </button>
@@ -175,7 +178,14 @@
       mobileBtn?.addEventListener("click", () => {
         navLinks?.classList.toggle("open");
       });
+
+      document.getElementById("nav-lang-switch")?.addEventListener("click", () => {
+        global.BLTranslator?.toggleTranslation();
+      });
     }
+
+    global.BLTranslator?.initHomeLanguageBar();
+    global.BLTranslator?.syncControls();
 
     const footerPlaceholder = document.getElementById("site-footer");
     if (footerPlaceholder) {
@@ -425,6 +435,7 @@
       }
 
       grid.innerHTML = posts.map(renderPostCard).join("");
+      global.BLTranslator?.reapplyIfActive();
     }
 
     bindCardActions(grid);
@@ -467,6 +478,7 @@
         countEl.textContent = `${count} ${count === 1 ? "Post" : "Posts"}`;
       }
     });
+    global.BLTranslator?.reapplyIfActive();
   }
 
   /* ========================================================================
@@ -584,6 +596,8 @@
       bindCardActions(relatedEl);
     }
 
+    global.BLTranslator?.reapplyIfActive();
+
     document.getElementById("reader-like-btn")?.addEventListener("click", async (e) => {
       const btn = e.currentTarget;
       const { isNowLiked, likes } = await toggleLike(post.id);
@@ -640,6 +654,7 @@
           document.getElementById("comment-count").textContent = String(sorted.length);
           textInput.value = "";
           showToast("Comment posted! 💬");
+          global.BLTranslator?.reapplyIfActive();
         }
       } catch (err) {
         showToast("Could not post comment: " + (err.message || "Try again"));
